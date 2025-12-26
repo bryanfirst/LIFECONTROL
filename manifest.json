@@ -1,0 +1,21 @@
+{
+    "name": "LifeControl",
+    "short_name": "LifeControl",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#050505",
+    "theme_color": "#050505",
+    "description": "Manage your finances and time effectively.",
+    "icons": [
+        {
+            "src": "lifeconlogo.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "lifeconlogo.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

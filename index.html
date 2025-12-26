@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Life Control</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+    <meta name="theme-color" content="#050505" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <h1>LifeControl</h1>
+                <a href="contact.html" class="btn btn-icon"
+                    style="text-decoration: none; padding: 4px; display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </a>
+            </div>
+            <div id="currencySelector">
+                <select onchange="app.changeCurrency(this.value)"
+                    style="margin:0; padding: 6px 12px; font-size: 14px; width: unset;">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="TRY">TRY</option>
+                </select>
+            </div>
+
+        </header>
+
+        <!-- Sections -->
+        <main>
+            <!-- Dashboard / Wallets -->
+            <section id="dashboard" class="active">
+                <div class="balance-card">
+                    <div class="currency-label">Total Net Worth</div>
+                    <div class="total-balance" id="totalBalance">$0.00</div>
+                    <div class="currency-label" id="fxLastUpdate"
+                        style="font-size: 11px; opacity: 0.7; margin-top: 8px;">
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3>My Wallets</h3>
+                    <!-- FAB will handle adding -->
+                </div>
+
+                <div class="item-list" id="walletList">
+                    <!-- Wallet items injected here -->
+                </div>
+            </section>
+
+            <!-- Transactions -->
+            <section id="transactions">
+                <h3>Recent Transactions</h3>
+                <div class="item-list" id="txList">
+                    <!-- Transactions injected here -->
+                </div>
+            </section>
+
+            <!-- Time Management -->
+            <section id="time">
+                <h3>Today's Focus</h3>
+                <div class="card">
+                    <div style="display:flex; gap: 8px;">
+                        <input id="taskName" placeholder="What needs doing?" style="margin:0; flex:2;">
+                        <input id="taskHours" type="number" placeholder="Hrs" style="margin:0; flex:1;">
+                        <button class="btn btn-icon" onclick="app.addTask()"
+                            style="background:var(--primary); color:#fff;">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="item-list" id="taskList">
+                    <!-- Tasks injected here -->
+                </div>
+            </section>
+
+            <!-- Analytics -->
+            <section id="stats">
+                <h3>Financial Overview</h3>
+                <div class="card">
+                    <canvas id="moneyChart"></canvas>
+                </div>
+                <h3>Time Distribution</h3>
+                <div class="card">
+                    <canvas id="timeChart"></canvas>
+                </div>
+            </section>
+        </main>
+
+        <!-- FAB for quick actions -->
+        <button class="fab" onclick="app.openActionModal()">
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+        </button>
+
+        <!-- Bottom Navigation -->
+        <nav>
+            <button class="nav-item active" onclick="app.nav('dashboard')">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Home
+            </button>
+            <button class="nav-item" onclick="app.nav('transactions')">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                History
+            </button>
+            <button class="nav-item" onclick="app.nav('time')">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Time
+            </button>
+            <button class="nav-item" onclick="app.nav('stats')">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Stats
+            </button>
+            <a href="contact.html" class="nav-item" style="text-decoration: none;">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                Contact
+            </a>
+
+        </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="actionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Quick Action</h3>
+                <button class="btn btn-icon" onclick="app.closeModals()">✕</button>
+            </div>
+            <div class="flex-row">
+                <button class="btn full-width" onclick="app.openWalletModal()">Add Wallet</button>
+                <button class="btn full-width"
+                    style="background: var(--surface-hover); border: 1px solid var(--border);"
+                    onclick="app.openTxModal()">Add Transaction</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="walletModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Wallet</h3>
+                <button class="btn btn-icon" onclick="app.closeModals()">✕</button>
+            </div>
+            <input id="newWalletName" placeholder="Wallet Name (e.g. Cash, Bank)">
+            <input id="newWalletBalance" type="number" placeholder="Initial Balance">
+            <button class="btn full-width mt-4" onclick="app.createWallet()">Create Wallet</button>
+        </div>
+    </div>
+
+    <div id="txModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Transaction</h3>
+                <button class="btn btn-icon" onclick="app.closeModals()">✕</button>
+            </div>
+            <select id="txWalletSelect"></select>
+            <input id="txAmount" type="number" placeholder="Amount (negative for expense)">
+            <input id="txDesc" placeholder="Description (e.g. Lunch)">
+            <button class="btn full-width mt-4" onclick="app.addTransaction()">Save Transaction</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
